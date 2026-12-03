@@ -1,5 +1,5 @@
 <?php
-include("../config/db.php");
+include("includes/header.php");
 
 if (isset($_POST['update_status'])) {
     $id = $_POST['bill_id'];
@@ -12,105 +12,23 @@ if (isset($_POST['update_status'])) {
 $query = "SELECT * FROM billings ";
 $result = mysqli_query($conn, $query);
 
-$total_bills = 0;
+$bills = 0;
 $total_amount = 0;
 
 if ($result && mysqli_num_rows($result) > 0) {
     $total_bills = mysqli_num_rows($result);
     while ($row = mysqli_fetch_assoc($result)) {
+        $bills_rows[] = $row;
         $total_amount += $row['service_amount'];
     }
 }
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ALL BILLINGS - ELEGANCE SALON</title>
-    <link rel="stylesheet" href="assets/libs/bootstrap/css/bootstrap.min.css">
-    <link rel="stylesheet" href="assets/libs/bootstrap-icons/bootstrap-icons.css">
-    <link rel="stylesheet" href="assets/css/main.css">
-    <style>
-        body {
-            background-color: #faf8f5;
-            color: #2b2623;
-            min-height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        .main-content {
-            flex: 1;
-            padding: 25px;
-        }
-        .page-title {
-            color: #8a6414;
-            font-weight: 700;
-        }
-        .summary-card {
-            background: #ffffff;
-            border: 1px solid #e6d5a7;
-            border-left: 4px solid #c59b27;
-            border-radius: 10px;
-            padding: 16px 20px;
-            box-shadow: 0 2px 8px rgba(197, 155, 39, 0.08);
-        }
-        .summary-label {
-            font-size: 13px;
-            color: #6c6258;
-            margin-bottom: 4px;
-        }
-        .summary-value {
-            font-size: 22px;
-            font-weight: 700;
-            color: #8a6414;
-        }
-        .table-card {
-            background: #ffffff;
-            border: 1px solid #eadcb5;
-            border-radius: 12px;
-            padding: 20px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.04);
-        }
-        .table thead th {
-            background-color: #f8f2e2;
-            color: #6d4f0f;
-            border-bottom: 2px solid #d8be75;
-            font-weight: 600;
-        }
-        .badge-paid {
-            background-color: #e6f4ea;
-            color: #1e7e34;
-            border: 1px solid #b7e1c2;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-        .badge-pending {
-            background-color: #fff6df;
-            color: #9a6b00;
-            border: 1px solid #f0d58c;
-            padding: 5px 10px;
-            border-radius: 20px;
-            font-size: 12px;
-        }
-        .btn-gold {
-            background-color: #c59b27;
-            color: #ffffff;
-            border: none;
-        }
-        .btn-gold:hover {
-            background-color: #a67f17;
-            color: #ffffff;
-        }
-    </style>
-</head>
-<body>
+
     
-    <?php include("includes/header.php"); ?>
+    
 
     <div class="main-content">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 card">
             <h3 class="page-title mb-0">ALL BILLINGS</h3>
             <span class="text-muted small">ELEGANCE SALON PORTAL</span>
         </div>
@@ -130,7 +48,7 @@ if ($result && mysqli_num_rows($result) > 0) {
             </div>
         </div>
 
-        <div class="table-card">
+        <div class="card">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0">
                     <thead>
@@ -146,14 +64,14 @@ if ($result && mysqli_num_rows($result) > 0) {
                         </tr>
                     </thead>
                     <tbody>
-                        <?php if (count($bills) > 0) { ?>
-                            <?php foreach ($bills as $index => $row) { ?>
+                        <?php if (count($bills_rows) > 0) { ?>
+                            <?php foreach ($bills_rows as $index => $row) { ?>
                                 <tr>
                                     <td><?php echo $index + 1; ?></td>
-                                    <td><?php echo htmlspecialchars($row['client_id']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['client_name']); ?></td>
-                                    <td><?php echo htmlspecialchars($row['service_name']); ?></td>
-                                    <td>PKR <?php echo number_format($row['service_amount'], 2); ?></td>
+                                    <td><?php echo $row['client_id']; ?></td>
+                                    <td><?php echo $row['client_name']; ?></td>
+                                    <td><?php echo $row['service_name']; ?></td>
+                                    <td>PKR <?php echo $row['service_amount']; ?></td>
                                     <td>
                                         <?php if (strtolower($row['status']) == 'paid') { ?>
                                             <span class="badge-paid">Paid</span>
@@ -164,7 +82,7 @@ if ($result && mysqli_num_rows($result) > 0) {
                                     <td><?php echo htmlspecialchars($row['created_at']); ?></td>
                                     <td>
                                         <form method="POST" action="" class="d-flex gap-1">
-                                            <input type="hidden" name="bill_id" value="<?php echo $row['id']; ?>">
+                                            <input type="hidden" name="bill_id" value="<?php echo $row['bill_id']; ?>">
                                             <select name="status" class="form-select form-select-sm" style="width: 115px;">
                                                 <option value="Pending" <?php if ($row['status'] == 'Pending') echo 'selected'; ?>>PENDING</option>
                                                 <option value="Paid" <?php if ($row['status'] == 'Paid') echo 'selected'; ?>>PAID</option>
